@@ -4,6 +4,24 @@ NeuroBabel
 Multi-language Multi-user chat service, for the TAG Neuron. The service translates messages to the languages of each participant 
 individually, making it possible for people to chat with each other, using their own languages.
 
+Installable Package
+----------------------
+
+The Babel service has been made into a package that can be downloaded and installed on any
+[TAG Neuron](https://lab.tagroot.io/Documentation/Index.md). To create a package, that can be distributed or installed, you begin by creating
+a *manifest file*. This repository contains a manifest file called `NeuroBabel.manifest`. It defines the content files included in the package.
+You then use the `Waher.Utility.Install` and `Waher.Utility.Sign` command-line tools in the [IoT Gateway](https://github.com/PeterWaher/IoTGateway)
+repository, to create a package file and cryptographically sign it for secure distribution across the Neuron network.
+
+The Babel service is published as a package on TAG Neurons. If your Neuron is connected to this network, you can install the
+package using the following information:
+
+| Package information                                                                                                              ||
+|:-----------------|:---------------------------------------------------------------------------------------------------------------|
+| Package          | `TAG.Babel.package`                                                                                            |
+| Installation key | `KnV3cIjL1u9SFxProgNEdkEViKF+HDhEtzWazhxwQDuNcrsBLNTT2iCtPRalfaLmPLNv9kCJvsGA65f36c3aa43de3a07170faf9cf33c0f1` |
+| More Information | TBD                                                                                                            |
+
 Development
 --------------
 
