@@ -8,7 +8,15 @@ AuthenticateSession(Request,"QuickLoginUser");
 	"tabId": Required(Str(PTabId))
 }:=Posted) ??? BadRequest("Data not in expected format.");
 
-Prefix:="<span class='nickName'>" + MarkdownEncode(PNickName) + "</span>\r\n\r\n";
+MarkdownDoc([Markdown]):=
+(
+	Settings:=Create(Waher.Content.Markdown.MarkdownSettings);
+	Settings.AllowHtml:=false;
+	Settings.AllowInlineScript:=false;
+	Waher.Content.Markdown.MarkdownDocument.CreateAsync("BodyOnly: 1\r\nAllowScriptTag: false\r\n\r\n"+Markdown,Settings,[])
+);
+
+NickNameHtml:=MarkdownToHtml("<span class='nickName'>" + MarkdownEncode(PNickName) + "</span>");
 PMessage:=PMessage.
 	Replace("{","\\{").
 	Replace("}","\\}").
@@ -19,7 +27,7 @@ PMessage:=PMessage.
 	Replace("\\\\<","\\<").
 	Replace("\\\\>","\\>");
 
-Html:=MarkdownToHtml(Prefix+PMessage);
+Html:=NickNameHtml+MarkdownDoc(PMessage).GenerateHTML();
 TabIDs:=GetTabIDs("/Babel/Index.md",{"Room":PRoom});
 Key:=null;
 TranslationsHtml:={};
@@ -166,7 +174,7 @@ Background(
 				else
 				(
 					PMessage2:=Translate(PLanguage,Language2,PMessage);
-					Html2:=MarkdownToHtml(Prefix+PMessage2);
+					Html2:=NickNameHtml+MarkdownDoc(PMessage2).GenerateHTML();
 					TranslationsHtml[Language2]:=Html2;
 					TranslationsMarkdown[Language2]:=PMessage2;
 				)
@@ -180,7 +188,7 @@ Background(
 
 	if exists(XmppServerModule.Muc) and exists(JID) then
 	(
-		ParsedMarkdown:=ParseMarkdown(Markdown);
+		ParsedMarkdown:=MarkdownDoc(Markdown);
 		Text:=ParsedMarkdown.GeneratePlainText();
 
 		MainRoom:=FindMucRoom(PRoom,Waher.IoTGateway.Gateway.Domain,JID);
@@ -190,7 +198,7 @@ Background(
 		foreach Language in TranslationsHtml.Keys do
 		(
 			Markdown2:=TranslationsMarkdown[Language];
-			ParsedMarkdown2:=ParseMarkdown(Markdown2);
+			ParsedMarkdown2:=MarkdownDoc(Markdown2);
 			Text2:=ParsedMarkdown2.GeneratePlainText();
 
 			Room:=FindMucRoom(PRoom+"."+Language,Waher.IoTGateway.Gateway.Domain,JID);
@@ -222,8 +230,8 @@ Background(
 				else
 				(
 					Markdown2:=Translate(PLanguage,Language,PMessage);
-					Html2:=MarkdownToHtml(Prefix+Markdown2);
-					ParsedMarkdown2:=ParseMarkdown(Markdown2);
+					Html2:=NickNameHtml+MarkdownDoc(Markdown2).GenerateHTML();
+					ParsedMarkdown2:=MarkdownDoc(Markdown2);
 					Text2:=ParsedMarkdown2.GeneratePlainText();
 					SaveMessage(SubRoom,Occupant,Language,Text2,Html2,Markdown2);
 				)

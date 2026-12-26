@@ -115,7 +115,7 @@ Then, you need to select the language you wish to use. Select the language from 
 <option((ClientLanguage="yua" ? " selected" : "")) value="yua">Yucatec Maya</option>
 </select>
 
-<button type="button" class="posButton" onclick="SetLanguage('((Room))')">Continue</button>
+<button type="button" class="posButton" onclick="SetLanguage('((HtmlAttributeEncode(Str(Room ?? "").Replace("\\","\\\\").Replace("'","\\'") ) ))')">Continue</button>
 </fieldset>
 [[
 )
@@ -128,11 +128,11 @@ else
 </fieldset>
 
 <label for="Message">Message: <span class='note'>You can format messages using [Markdown](/Markdown.md), and paste images from clipboard.</span></label>
-<textarea id="Message" name="Message" onkeydown="TrapTabCREsc(this,event,'((Room))','((Language))','((QuickLoginUser.UserName))')" 
-	onpaste="PasteContent(this,event,'((Room))','((QuickLoginUser.UserName))')" required>
+<textarea id="Message" name="Message" onkeydown="TrapTabCREsc(this,event,'((HtmlAttributeEncode(Str(Room ?? "").Replace("\\","\\\\").Replace("'","\\'") ) ))','((HtmlAttributeEncode(Str(Language ?? "").Replace("\\","\\\\").Replace("'","\\'") ) ))','((HtmlAttributeEncode(Str(QuickLoginUser.UserName ?? "").Replace("\\","\\\\").Replace("'","\\'") ) ))')" 
+	onpaste="PasteContent(this,event,'((HtmlAttributeEncode(Str(Room ?? "").Replace("\\","\\\\").Replace("'","\\'") ) ))','((HtmlAttributeEncode(Str(QuickLoginUser.UserName ?? "").Replace("\\","\\\\").Replace("'","\\'") ) ))')" required>
 </textarea>
 
-<button type="button" class="posButton" onclick="SendMessage('((Room))','((Language))','((QuickLoginUser.UserName))')">Send</button>
+<button type="button" class="posButton" onclick="SendMessage('((HtmlAttributeEncode(Str(Room ?? "").Replace("\\","\\\\").Replace("'","\\'") ) ))','((HtmlAttributeEncode(Str(Language ?? "").Replace("\\","\\\\").Replace("'","\\'") ) ))','((HtmlAttributeEncode(Str(QuickLoginUser.UserName ?? "").Replace("\\","\\\\").Replace("'","\\'") ) ))')">Send</button>
 <button type="button" class="negButton" onclick="CancelMessage()">Cancel</button>
 
 <fieldset>
