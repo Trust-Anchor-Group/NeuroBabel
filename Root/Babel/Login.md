@@ -1,4 +1,4 @@
-Title: Neuro-Babel Login
+﻿Title: Neuro-Babel Login
 Description: This page allows you to login using your TAG ID.
 Date: 2023-04-17
 Author: Peter Waher
@@ -10,14 +10,21 @@ Parameter: from
 Neuron: {{
 if exists(from) and !empty(from) then
 (
-	if len(from)>256 || !Waher.IoTGateway.LocalContent.IsLocal(Str(from),true) then
+	if len(from)>256 || !(Waher.IoTGateway.LocalContent.IsLocal(Str(from),Request,true) ??? Waher.IoTGateway.LocalContent.IsLocal(Str(from),true)) then
 	(
 		Destroy(from);
 		Waher.Security.LoginMonitor.LoginAuditor.Fail("Invalid from parameter.","",Request.RemoteEndPoint,"HTTP");
 		BadRequest("Invalid from parameter.");
 	)
 );
-GW:=Waher.IoTGateway.Gateway;Domain:=empty(GW.Domain) ? (x:=Before(After(GW.GetUrl("/"),"://"),"/");if contains(x,":") and exists(number(after(x,":"))) then "localhost:"+after(x,":") else "localhost") : GW.Domain}}
+Destroy(ReturnTo);
+if exists(from) then
+(
+	ReturnTo:=empty(from) ? "/" : Str(from);
+	Destroy(from)
+);
+GW:=Waher.IoTGateway.Gateway;Domain:=empty(GW.Domain) ? (x:=Before(After(GW.GetUrl("/"),"://"),"/");if contains(x,":") and exists(number(after(x,":"))) then "localhost:"+after(x,":") else "localhost") : GW.Domain;
+GW.HasDomain and GW.IsDomain(Request.Header.Host?.Value,true) ? Domain : ""}}
 
 =====================================================================================
 
@@ -44,7 +51,7 @@ TokenStr:=CreateJwt({
 });
 Token:=Create(Waher.Security.JWT.JwtToken,TokenStr);
 QuickLoginUser:=Create(Waher.Security.JWT.ExternalUser,UserName,Token);
-SeeOther(empty(from) ? "/" : from))}}" 
+if exists(ReturnTo) then SeeOther(ReturnTo))}}" 
 data-purpose="To perform a quick login on {{Domain}}, to access Neuro-Babel. This login request is valid for five (5) minutes."></div>
 
 Do you need to create an account on this server? Install the app, and when you get the option to choose server, select the
